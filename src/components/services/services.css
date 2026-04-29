@@ -195,8 +195,7 @@ select {
   justify-self: stretch;
   min-height: min(72vh, 30rem);
   order: 1;
-  transform: translate3d(0, var(--amenities-copy-y, 0px), 0);
-  will-change: transform;
+  transform: translate3d(0, 0, 0);
 }
 
 .amenities-progress {

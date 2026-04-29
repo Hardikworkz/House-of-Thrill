@@ -305,7 +305,7 @@ function Services() {
   const sectionMotionStyle = {
     "--amenities-kicker-y": `${-52 * easedProgress}px`,
     "--amenities-images-y": `${-72 * easedProgress}px`,
-    "--amenities-copy-y": `${-92 * easedProgress}px`,
+    "--amenities-copy-y": "0px",
   };
 
   const progressOffset = Math.min(
