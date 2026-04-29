@@ -82,12 +82,52 @@ select {
   padding-inline: clamp(1rem, 4vw, 5rem);
 }
 
+.amenities-heading {
+  position: absolute;
+  top: clamp(1.25rem, 4vh, 2.6rem);
+  left: clamp(1rem, 4vw, 5rem);
+  z-index: 8;
+  pointer-events: none;
+  --amenities-heading-enter-y: 2rem;
+  opacity: 0;
+  transform: translate3d(
+    var(--amenities-kicker-x, 0px),
+    calc(var(--amenities-kicker-y, 0px) + var(--amenities-heading-enter-y)),
+    0
+  );
+  will-change: transform;
+  transition:
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.amenities-heading.is-visible {
+  --amenities-heading-enter-y: 0px;
+  opacity: 1;
+}
+
+.amenities-kicker {
+  margin: 0;
+  color: rgb(245 241 234 / 62%);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(0.92rem, 1.15vw, 1.1rem);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  opacity: var(--amenities-fade, 1);
+  transition: opacity 0.45s ease;
+}
+
 .amenities-images-container {
   position: relative;
   width: min(100%, 46rem);
   height: min(90vh, 35rem);
   justify-self: start;
   order: 2;
+  transform: translate3d(0, var(--amenities-images-y, 0px), 0);
+  will-change: transform;
 }
 
 .amenities-images-big,
@@ -155,6 +195,8 @@ select {
   justify-self: stretch;
   min-height: min(72vh, 30rem);
   order: 1;
+  transform: translate3d(0, var(--amenities-copy-y, 0px), 0);
+  will-change: transform;
 }
 
 .amenities-progress {
@@ -173,6 +215,7 @@ select {
   width: 100%;
   height: 33.333333%;
   background: rgb(245 241 234 / 52%);
+  transform: translate3d(0, var(--amenities-progress-offset, 0%), 0);
   will-change: transform;
 }
 
@@ -304,9 +347,18 @@ select {
   .amenities-wrap {
     grid-template-rows: auto minmax(0, 1fr);
     align-content: start;
-    padding-top: 0.875rem;
+    padding-top: clamp(3.75rem, 9svh, 4.45rem);
     padding-bottom: 1.4rem;
     gap: clamp(1.75rem, 4svh, 2.4rem);
+  }
+
+  .amenities-heading {
+    top: -5px;
+     left: clamp(0.875rem, 4vw, 1.15rem);
+  }
+
+  .amenities-kicker {
+    font-size: clamp(0.92rem, 4.1vw, 1.05rem);
   }
 
   .amenities-images-container {
@@ -347,9 +399,9 @@ select {
   }
 
   .amenities-progress-line {
-    width: 100%;
+    width: 33.333333%;
     height: 100%;
-    transform: none !important;
+    transform: translate3d(var(--amenities-progress-offset, 0%), 0, 0);
     background: rgb(245 241 234 / 32%);
   }
 

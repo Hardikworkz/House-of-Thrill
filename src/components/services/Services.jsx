@@ -88,6 +88,8 @@ const SLIDE_COUNT = AMENITIES.length;
 const TRACK_TRIGGER_COUNT = SLIDE_COUNT + 1;
 const MASK_STRIPES = 30;
 const MASK_STAGGER = 0.1;
+const SCROLL_START_PAD = 0.04;
+const SCROLL_END_PAD = 0.04;
 
 function clamp(value, min = 0, max = 1) {
   return Math.min(Math.max(value, min), max);
@@ -99,15 +101,21 @@ function easeInOutCubic(value) {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
 
+function getActiveScrollProgress(scrollProgress) {
+  return clamp((scrollProgress - SCROLL_START_PAD) / (1 - SCROLL_START_PAD - SCROLL_END_PAD));
+}
+
 function getRevealProgress(scrollProgress, slideIndex) {
   if (slideIndex === 0) {
     return 1;
   }
 
-  const start = slideIndex / TRACK_TRIGGER_COUNT;
-  const end = (slideIndex + 1) / TRACK_TRIGGER_COUNT;
+  const activeProgress = getActiveScrollProgress(scrollProgress);
+  const step = 1 / (SLIDE_COUNT - 1);
+  const start = (slideIndex - 1) * step;
+  const end = slideIndex * step;
 
-  return easeInOutCubic((scrollProgress - start) / (end - start));
+  return easeInOutCubic((activeProgress - start) / (end - start));
 }
 
 function getMaskGradient(revealProgress) {
@@ -129,11 +137,14 @@ function getMaskGradient(revealProgress) {
 }
 
 function getSlideMotion(scrollProgress, slideIndex) {
+  const activeProgress = getActiveScrollProgress(scrollProgress);
+  const step = 1 / (SLIDE_COUNT - 1);
+
   if (slideIndex === 0) {
-    const outStart = 1 / TRACK_TRIGGER_COUNT;
-    const outEnd = 2 / TRACK_TRIGGER_COUNT;
-    const outProgress = easeInOutCubic((scrollProgress - outStart) / (outEnd - outStart));
-    const y = scrollProgress < outStart ? 0 : -100 * outProgress;
+    const outStart = 0;
+    const outEnd = step;
+    const outProgress = easeInOutCubic((activeProgress - outStart) / (outEnd - outStart));
+    const y = activeProgress < outStart ? 0 : -100 * outProgress;
 
     return {
       y,
@@ -143,10 +154,10 @@ function getSlideMotion(scrollProgress, slideIndex) {
   }
 
   if (slideIndex === SLIDE_COUNT - 1) {
-    const inStart = slideIndex / TRACK_TRIGGER_COUNT;
-    const inEnd = (slideIndex + 1) / TRACK_TRIGGER_COUNT;
-    const inProgress = easeInOutCubic((scrollProgress - inStart) / (inEnd - inStart));
-    const y = scrollProgress < inStart ? 100 : 100 * (1 - inProgress);
+    const inStart = (slideIndex - 1) * step;
+    const inEnd = slideIndex * step;
+    const inProgress = easeInOutCubic((activeProgress - inStart) / (inEnd - inStart));
+    const y = activeProgress < inStart ? 100 : 100 * (1 - inProgress);
 
     return {
       y,
@@ -155,17 +166,17 @@ function getSlideMotion(scrollProgress, slideIndex) {
     };
   }
 
-  const inStart = slideIndex / TRACK_TRIGGER_COUNT;
-  const inEnd = (slideIndex + 1) / TRACK_TRIGGER_COUNT;
-  const outStart = (slideIndex + 1) / TRACK_TRIGGER_COUNT;
-  const outEnd = (slideIndex + 2) / TRACK_TRIGGER_COUNT;
+  const inStart = (slideIndex - 1) * step;
+  const inEnd = slideIndex * step;
+  const outStart = slideIndex * step;
+  const outEnd = (slideIndex + 1) * step;
 
-  if (scrollProgress < inStart) {
+  if (activeProgress < inStart) {
     return { y: 100, visibility: "hidden", opacity: 0 };
   }
 
-  if (scrollProgress <= inEnd) {
-    const inProgress = easeInOutCubic((scrollProgress - inStart) / (inEnd - inStart));
+  if (activeProgress <= inEnd) {
+    const inProgress = easeInOutCubic((activeProgress - inStart) / (inEnd - inStart));
     const y = 100 * (1 - inProgress);
 
     return {
@@ -175,8 +186,8 @@ function getSlideMotion(scrollProgress, slideIndex) {
     };
   }
 
-  if (scrollProgress <= outEnd) {
-    const outProgress = easeInOutCubic((scrollProgress - outStart) / (outEnd - outStart));
+  if (activeProgress <= outEnd) {
+    const outProgress = easeInOutCubic((activeProgress - outStart) / (outEnd - outStart));
     const y = -100 * outProgress;
 
     return {
@@ -229,20 +240,19 @@ function SplitLines({ as: Tag, label, className, lines, motion, dataAmenitiesAni
 
 function Services() {
   const trackRef = useRef(null);
-  const frameRef = useRef(null);
-  const watchFrameRef = useRef(null);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [headingVisible, setHeadingVisible] = useState(false);
 
   useEffect(() => {
-    const updateProgress = () => {
-      frameRef.current = null;
+    let rafId = null;
 
+    const updateProgress = () => {
       if (!trackRef.current) {
         return;
       }
 
       const rect = trackRef.current.getBoundingClientRect();
-      const distance = Math.max(1, rect.height - window.innerHeight);
+      const distance = Math.max(1, trackRef.current.offsetHeight - window.innerHeight);
       const scrollTop =
         window.scrollY ||
         window.pageYOffset ||
@@ -260,65 +270,51 @@ function Services() {
         return nextProgress;
       });
     };
-
-    const requestUpdate = () => {
-      if (frameRef.current !== null) {
-        return;
-      }
-
-      frameRef.current = window.requestAnimationFrame(updateProgress);
+    const tick = () => {
+      updateProgress();
+      rafId = window.requestAnimationFrame(tick);
     };
 
-    const watchWhileNearViewport = () => {
-      if (!trackRef.current) {
-        return;
-      }
-
-      const rect = trackRef.current.getBoundingClientRect();
-      const isNearViewport = rect.top < window.innerHeight && rect.bottom > 0;
-
-      if (isNearViewport) {
-        requestUpdate();
-        watchFrameRef.current = window.requestAnimationFrame(watchWhileNearViewport);
-      } else {
-        watchFrameRef.current = null;
-      }
-    };
-
-    const requestWatch = () => {
-      requestUpdate();
-
-      if (watchFrameRef.current === null) {
-        watchFrameRef.current = window.requestAnimationFrame(watchWhileNearViewport);
-      }
-    };
-
-    requestUpdate();
-    window.addEventListener("scroll", requestWatch, { passive: true });
-    window.addEventListener("wheel", requestWatch, { passive: true });
-    window.addEventListener("touchmove", requestWatch, { passive: true });
-    window.addEventListener("resize", requestWatch);
+    tick();
 
     return () => {
-      window.removeEventListener("scroll", requestWatch);
-      window.removeEventListener("wheel", requestWatch);
-      window.removeEventListener("touchmove", requestWatch);
-      window.removeEventListener("resize", requestWatch);
-
-      if (frameRef.current !== null) {
-        window.cancelAnimationFrame(frameRef.current);
-      }
-
-      if (watchFrameRef.current !== null) {
-        window.cancelAnimationFrame(watchFrameRef.current);
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
       }
     };
   }, []);
+
+  useEffect(() => {
+    if (!trackRef.current) {
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setHeadingVisible(entry.isIntersecting);
+      },
+      { threshold: 0.18 },
+    );
+
+    observer.observe(trackRef.current);
+
+    return () => observer.disconnect();
+  }, []);
+
+  const easedProgress = scrollProgress * scrollProgress * (3 - 2 * scrollProgress);
+  const sectionMotionStyle = {
+    "--amenities-kicker-y": `${-52 * easedProgress}px`,
+    "--amenities-images-y": `${-72 * easedProgress}px`,
+    "--amenities-copy-y": `${-92 * easedProgress}px`,
+  };
 
   const progressOffset = Math.min(
     SLIDE_COUNT - 1,
     scrollProgress * TRACK_TRIGGER_COUNT,
   ) * 100;
+  const progressLineStyle = {
+    "--amenities-progress-offset": `${progressOffset}%`,
+  };
   const imageProgress = useMemo(
     () => AMENITIES.map((_, index) => getRevealProgress(scrollProgress, index)),
     [scrollProgress],
@@ -328,8 +324,19 @@ function Services() {
     <section className="amenities">
       <div className="page-padding">
         <div className="container">
-          <div data-amenities-anim="track" className="anim-track" ref={trackRef}>
+          <div
+            data-amenities-anim="track"
+            className="anim-track"
+            ref={trackRef}
+            style={sectionMotionStyle}
+          >
             <div data-amenities-anim="sticky" className="wrap amenities-wrap">
+              <div
+                className={`amenities-heading${headingVisible ? " is-visible" : ""}`}
+                aria-hidden="true"
+              >
+                <div className="amenities-kicker">(featured games)</div>
+              </div>
               <div
                 data-amenities-anim="images-container"
                 className="amenities-images-container"
@@ -402,9 +409,7 @@ function Services() {
                 <div className="amenities-progress" aria-hidden="true">
                   <div
                     className="amenities-progress-line"
-                    style={{
-                      transform: `translate3d(0px, ${progressOffset}%, 0px)`,
-                    }}
+                    style={progressLineStyle}
                   ></div>
                 </div>
                 <div className="amenities-slide-copy">

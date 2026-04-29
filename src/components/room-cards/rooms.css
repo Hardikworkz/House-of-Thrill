@@ -1,13 +1,23 @@
 .projects {
   position: relative;
+  z-index: 2;
+  margin-bottom: 10rem;
   overflow: hidden;
-  height: 100vh;
-  min-height: 35.5rem;
-  --project-card-top: clamp(9rem, 18vh, 10.75rem);
-  --project-card-width: clamp(28rem, 46vw, 35rem);
-  --project-card-height: clamp(25rem, 52vh, 31rem);
-  --project-title-top: calc(var(--project-card-top) - clamp(5.25rem, 9vh, 6.5rem));
-  --project-text-gap: clamp(1.35rem, 2.8vh, 1.9rem);
+  isolation: isolate;
+  --project-main-width: var(--rooms-main-width, 482px);
+  --project-main-height: var(--rooms-main-height, 632px);
+  --project-side-width: var(--rooms-side-width, 429px);
+  --project-side-height: var(--rooms-side-height, 563px);
+  --project-text-width: var(--rooms-text-width, var(--project-main-width));
+  --project-text-height: 123px;
+  --project-card-top: 0px;
+  --project-card-width: var(--project-main-width);
+  --project-card-height: var(--project-main-height);
+  --project-layout-height: var(--rooms-layout-height, 632px);
+  --project-title-top: calc(var(--project-card-top) - clamp(4.8rem, 8vh, 5.8rem));
+  --project-text-gap: 8px;
+  height: 150vh;
+  padding-top: 30vh;
   background: #101716;
   color: #f5f1ea;
 }
@@ -17,21 +27,33 @@
 .projects-wrap,
 .projects-slider {
   width: 100%;
+}
+
+.projects .page-padding,
+.projects .container,
+.projects-wrap,
+.projects-slider {
   height: 100%;
 }
 
 .projects .page-padding {
+  position: sticky;
+  top: 0;
+  z-index: 2;
   padding-right: 0;
   padding-left: 0;
+  height: 100vh;
+  min-height: min(100vh, 51rem);
 }
 
 .projects .container {
   max-width: none;
-  margin: 0;
+
 }
 
 .projects-wrap {
   position: relative;
+  overflow: hidden;
 }
 
 .projects-slider {
@@ -41,25 +63,38 @@
 
 .projects-heading {
   position: absolute;
-  top: 1rem;
-  left: 50%;
+  top: -15vh;
+   left: clamp(1rem, 4vw, 5rem);
   z-index: 9;
-  transform: translateX(-50%);
-  text-align: center;
   pointer-events: none;
+  --projects-heading-enter-y: 2rem;
+  opacity: 0;
+  transform: translate3d(0px,
+      calc(var(--rooms-kicker-y, 0px) + var(--projects-heading-enter-y)),
+      0);
+  will-change: transform;
+  transition:
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.caption {
-  color: rgb(245 241 234 / 58%);
+.projects-heading.is-visible {
+  --projects-heading-enter-y: 0px;
+  opacity: 1;
 }
 
-.h6 {
+.projects-kicker {
   margin: 0;
-  font-size: clamp(0.68rem, 0.85vw, 0.86rem);
-  font-weight: 500;
+  color: rgb(245 241 234 / 62%);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(0.92rem, 1.15vw, 1.1rem);
+  font-style: italic;
+  font-weight: 400;
   line-height: 1;
-  letter-spacing: 0.08em;
+  letter-spacing: 0;
   text-transform: uppercase;
+  opacity: 1;
+  transition: opacity 0.45s ease;
 }
 
 .project-titles {
@@ -72,6 +107,18 @@
   min-height: clamp(7rem, 11vw, 9.4rem);
   place-items: start center;
   pointer-events: none;
+  --projects-title-enter-y: 2.25rem;
+  opacity: 0;
+  transform: translate3d(0, calc(var(--rooms-title-y, 0px) + var(--projects-title-enter-y)), 0);
+  will-change: transform;
+  transition:
+    transform 0.08s linear,
+    opacity 0.82s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.project-titles.is-visible {
+  --projects-title-enter-y: 0px;
+  opacity: 1;
 }
 
 .project-title {
@@ -83,12 +130,12 @@
   visibility: hidden;
   transform: translateX(-50%);
   transition:
-    opacity 0.38s ease,
-    visibility 0.38s ease;
+    opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0.62s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .project-title.is-active {
-  opacity: 1;
+  opacity: var(--rooms-title-opacity, 1);
   visibility: visible;
 }
 
@@ -105,9 +152,11 @@
   text-transform: uppercase;
 }
 
-.project-title [aria-hidden="true"] > [aria-hidden="true"],
-.project-text [aria-hidden="true"] > [aria-hidden="true"] {
-  transition: transform 0.66s cubic-bezier(0.22, 1, 0.36, 1);
+.project-title [aria-hidden="true"]>[aria-hidden="true"],
+.project-text [aria-hidden="true"]>[aria-hidden="true"] {
+  transition:
+    transform 0.78s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
 
@@ -119,16 +168,17 @@
   width: var(--project-card-width);
   height: var(--project-card-height);
   overflow: visible;
-  transform: translateX(-50%);
+  transform: translateX(-50%) translate3d(0, var(--rooms-card-y, 0px), 0);
+  will-change: transform;
 }
 
 .projects-list {
-  --slide-gap: clamp(8.5rem, 12vw, 10rem);
+  --slide-gap: 205px;
   display: flex;
   height: 100%;
   align-items: stretch;
   transform: translateX(calc(-1 * var(--active-position) * (100% + var(--slide-gap))));
-  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
 
@@ -142,14 +192,43 @@
 }
 
 .projects-slide-img {
-  width: 100%;
-  height: 100%;
+  width: var(--project-side-width);
+  height: var(--project-side-height);
+  margin-right: auto;
+  margin-left: auto;
   overflow: hidden;
   background: #d6d1c9;
+  transform: translateY(calc(var(--project-main-height) - var(--project-side-height)));
+  box-shadow: 0 24px 42px rgb(0 0 0 / 26%);
+  transition:
+    width 0.18s linear,
+    height 0.18s linear,
+    transform 0.18s linear,
+    filter 0.62s ease,
+    opacity 0.62s ease;
+}
+
+.projects-slide.is-active .projects-slide-img {
+  width: var(--project-main-width);
+  height: var(--project-main-height);
+  transform: translateY(0);
+  box-shadow: 0 38px 70px rgb(0 0 0 / 30%);
+}
+
+.projects-slide.is-prev .projects-slide-img,
+.projects-slide.is-next .projects-slide-img {
+  filter: brightness(0.93) saturate(0.92);
+}
+
+.projects-slide:not(.is-active):not(.is-prev):not(.is-next) .projects-slide-img {
+  opacity: 0.28;
+  filter: brightness(0.82) saturate(0.86);
 }
 
 .projects-slide-img img {
-  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    transform 1s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 1s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .img-full-cover {
@@ -181,6 +260,8 @@
   border-radius: 50%;
   background: transparent;
   cursor: pointer;
+  color: inherit;
+  font-size: 0;
   transition:
     background-color 0.25s ease,
     transform 0.25s ease;
@@ -196,10 +277,12 @@
   top: calc(var(--project-card-top) + var(--project-card-height) + var(--project-text-gap));
   left: 50%;
   z-index: 8;
-  display: grid;
-  width: var(--project-card-width);
-  min-height: 3.7rem;
-  transform: translateX(-50%) !important;
+  width: var(--project-text-width);
+  min-height: var(--project-text-height);
+  --project-text-base-transform: translateX(-50%);
+  transform: translateX(-50%) translate3d(0, var(--rooms-text-y, 0px), 0);
+  will-change: transform;
+  transition: opacity 0.18s linear;
 }
 
 .project-text {
@@ -212,22 +295,22 @@
   opacity: 0;
   visibility: hidden;
   transition:
-    opacity 0.38s ease,
-    visibility 0.38s ease;
+    opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0.62s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .project-text.is-active {
-  opacity: 1;
+  opacity: var(--rooms-desc-opacity, 1);
   visibility: visible;
 }
 
 .project-text .b1 {
-  max-width: 17.8rem;
+  max-width: 100%;
   margin: 0;
   color: rgb(245 241 234 / 90%);
-  font-size: clamp(0.72rem, 0.92vw, 0.84rem);
+  font-size: clamp(0.84rem, 0.95vw, 0.9rem);
   font-weight: 400;
-  line-height: 1.18;
+  line-height: 1.24;
   letter-spacing: 0;
 }
 
@@ -261,10 +344,19 @@
 
 @media (max-width: 991px) {
   .projects {
-    min-height: 43rem;
-    --project-card-top: clamp(8.7rem, 18svh, 10.25rem);
-    --project-card-width: min(68vw, 26rem);
-    --project-card-height: min(52svh, 29rem);
+    height: max(118svh, 42rem);
+    min-height: 39rem;
+    padding-top: clamp(3.5rem, 10svh, 5.5rem);
+    margin-bottom: clamp(3.5rem, 8svh, 6rem);
+    --project-main-width: min(68vw, 26rem);
+    --project-main-height: min(52svh, 29rem);
+    --project-side-width: calc(var(--project-main-width) - 1.9rem);
+    --project-side-height: calc(var(--project-main-height) - 2.8rem);
+    --project-text-width: min(66vw, 24rem);
+    --project-text-height: 7.4rem;
+    --project-card-top: clamp(5.2rem, 11svh, 7rem);
+    --project-card-width: var(--project-main-width);
+    --project-card-height: var(--project-main-height);
     --project-title-top: calc(var(--project-card-top) - clamp(4.5rem, 8svh, 5.7rem));
   }
 
@@ -287,97 +379,185 @@
   }
 
   .project-texts {
-    width: var(--project-card-width);
+    width: var(--project-text-width);
+    min-height: var(--project-text-height);
   }
 }
 
 @media (max-width: 640px) {
   .projects {
+    height: max(126svh, 45rem);
+    min-height: clamp(45rem, 126svh, 52rem);
+    --project-mobile-pad: clamp(1.05rem, 4.8vw, 1.25rem);
+    --project-main-width: calc(100vw - (var(--project-mobile-pad) * 2));
+    --project-main-height: min(58svh, 27rem);
+    --project-side-width: var(--project-main-width);
+    --project-side-height: var(--project-main-height);
+    --project-text-width: calc(100vw - (var(--project-mobile-pad) * 2));
+    --project-text-height: auto;
+    --project-card-top: clamp(6.8rem, 16svh, 8.5rem);
+    --project-card-width: var(--project-main-width);
+    --project-card-height: var(--project-main-height);
+    --project-title-top: clamp(6.7rem, 18svh, 7.4rem);
+    --project-text-gap: clamp(0.9rem, 2.4svh, 1.35rem);
+    padding-bottom: clamp(4rem, 10svh, 6rem);
+    padding-top: clamp(2.75rem, 7svh, 4rem);
+  }
+
+  .projects .page-padding,
+  .projects .container,
+  .projects-wrap,
+  .projects-slider {
     height: 100svh;
-    min-height: 39rem;
-    --project-card-top: clamp(8.2rem, 20svh, 9.4rem);
-    --project-card-width: min(76vw, 20rem);
-    --project-card-height: min(42svh, 23rem);
-    --project-title-top: calc(var(--project-card-top) - clamp(3.7rem, 8svh, 4.7rem));
-    --project-text-gap: clamp(1rem, 2.5svh, 1.4rem);
+    min-height: 100svh;
   }
 
   .projects-heading {
-    top: 0.85rem;
+    top: clamp(1.25rem, 4vh, 2.6rem);
+    left: clamp(0.875rem, 4vw, 1.15rem);
+    transform: translate3d(0,
+        calc(var(--rooms-kicker-y, 0px) + var(--projects-heading-enter-y)),
+        0);
   }
 
-  .mob-h8 {
-    font-size: 0.68rem;
+  .projects-kicker {
+    font-size: clamp(0.92rem, 4.1vw, 1.05rem);
   }
 
   .project-titles {
-    min-height: 6rem;
+    min-height: 5.9rem;
+    padding-left: 0;
+    width: 100%;
   }
 
   .mob-h7 {
-    font-size: clamp(2.45rem, 13vw, 3.7rem);
-    line-height: 0.9;
+    font-size: clamp(2.05rem, 10.3vw, 2.95rem);
+    font-style: italic;
+    line-height: 1.02;
+    text-align: center;
+  }
+
+  .project-title {
+    left: 50%;
+    width: calc(100vw - (var(--project-mobile-pad) * 2));
+    transform: translateX(-50%);
+  }
+
+  .project-title [aria-hidden="true"] {
+    text-align: center !important;
   }
 
   .projects-track {
     top: var(--project-card-top);
+    left: var(--project-mobile-pad);
     width: var(--project-card-width);
     height: var(--project-card-height);
+    overflow: hidden;
+    transform: translate3d(0, var(--rooms-card-y, 0px), 0);
   }
 
   .projects-list {
-    --slide-gap: clamp(2.6rem, 12vw, 4rem);
+    --slide-gap: calc(var(--project-mobile-pad) * 2);
   }
 
   .projects-pagination {
-    right: 1rem;
-    bottom: 1rem;
+    top: clamp(2.3rem, 6.2svh, 2.7rem);
+    right: var(--project-mobile-pad);
+    bottom: auto;
+    display: flex;
+    gap: clamp(1.35rem, 7vw, 2rem);
+  }
+
+  .projects-pagination-page {
+    width: auto;
+    height: auto;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: rgb(245 241 234 / 28%);
+    font-size: clamp(1rem, 4.6vw, 1.16rem);
+    font-weight: 600;
+    line-height: 1;
+    transform: none;
+  }
+
+  .projects-pagination-page.is-active {
+    background: transparent;
+    color: #f5f1ea;
+    transform: none;
   }
 
   .project-texts {
-    width: var(--project-card-width);
-    min-height: 8.5rem;
+    left: var(--project-mobile-pad);
+    width: calc(100vw - (var(--project-mobile-pad) * 2));
+    padding: 0;
+    min-height: 12rem;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    --project-text-base-transform: translateX(0);
+    transform: translate3d(0, var(--rooms-text-y, 0px), 0);
   }
 
   .project-text {
     grid-template-columns: 1fr;
-    gap: 0.85rem;
     align-items: start;
+    gap: clamp(1.35rem, 4svh, 2rem);
   }
 
   .project-text .b1 {
-    max-width: 100%;
-    font-size: clamp(0.88rem, 3.7vw, 0.98rem);
-    line-height: 1.25;
+    max-width: min(100%, 29rem);
+    font-size: clamp(1rem, 4.7vw, 1.16rem);
+    line-height: 1.22;
   }
 
   .btn.stroke-btn.in-project {
     width: max-content;
-    min-height: 2.15rem;
-    padding-right: 1.25rem;
-    padding-left: 1.25rem;
+    min-width: 10.3rem;
+    min-height: 2.7rem;
+    padding-right: 1.55rem;
+    padding-left: 1.55rem;
+  }
+
+  .text-btn-01 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0;
   }
 }
 
 @media (max-width: 420px) {
   .projects {
-    min-height: 37rem;
-    --project-card-width: 78vw;
-    --project-card-height: min(40svh, 21.25rem);
+    min-height: clamp(43rem, 120svh, 49rem);
+    --project-main-height: min(55svh, 25.25rem);
+    --project-card-height: var(--project-main-height);
+    --project-side-height: var(--project-main-height);
+    --project-card-top: clamp(6rem, 14svh, 7.5rem);
   }
 
   .projects-track {
+    left: var(--project-mobile-pad);
     width: var(--project-card-width);
     height: var(--project-card-height);
+    transform: translate3d(0, var(--rooms-card-y, 0px), 0);
   }
 }
 
 @media (max-height: 640px) and (min-width: 800px) {
   .projects {
+    height: max(165vh, 40rem);
     min-height: 32rem;
+    padding-top: clamp(4rem, 14vh, 6rem);
+    --project-main-width: clamp(24rem, 42vw, 30rem);
+    --project-main-height: min(48vh, 22rem);
+    --project-side-width: calc(var(--project-main-width) - 1.6rem);
+    --project-side-height: calc(var(--project-main-height) - 2.2rem);
+    --project-text-width: calc(var(--project-main-width) - 0.45rem);
+    --project-text-height: 6.8rem;
     --project-card-top: 6.3rem;
-    --project-card-width: clamp(24rem, 42vw, 30rem);
-    --project-card-height: min(48vh, 22rem);
+    --project-card-width: var(--project-main-width);
+    --project-card-height: var(--project-main-height);
     --project-title-top: calc(var(--project-card-top) - 4.5rem);
   }
 
