@@ -4,48 +4,79 @@ import "./rooms.css";
 
 const FEATURED_GAMES = [
   {
-    titleLabel: "Prison Escape",
-    titleLines: ["Prison ", "Escape"],
+    titleLabel: "Resin Art Workshop",
+    titleLines: ["Resin Art ", "Workshop"],
     textLabel:
-      "Break out before the guards return, solving locked-cell puzzles, hidden clues, and high-pressure challenges with your crew.",
+      "Layer vibrant pigments, metallic details, and fluid pours to craft ocean-inspired resin pieces with guided artist support.",
     textLines: [
-      "Break out before the guards return, solving locked-cell ",
-      "puzzles, hidden clues, and high-pressure challenges with your crew.",
+      "Layer vibrant pigments, metallic details, and fluid pours ",
+      "to craft ocean-inspired resin pieces with guided artist support.",
     ],
+    video: {
+      src: "/events/resin.mp4",
+      type: "video/mp4",
+    },
     image: {
-      src: "https://images.unsplash.com/photo-1646297804981-1cefdf960180?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTB8fHByaXNvbnxlbnwwfHwwfHx8MA%3D%3D",
+      src: "/events/resin.jpg",
       srcSet: "",
-      alt: "Rows of prison cells and steel bars for a prison escape room game.",
+      alt: "Resin art event table with ocean-themed artwork in progress.",
     },
   },
   {
-    titleLabel: "Treasure Hunt",
-    titleLines: ["Treasure ", "Hunt"],
+    titleLabel: "Coffee Brewing Session",
+    titleLines: ["Coffee Brewing ", "Session"],
     textLabel:
-      "Follow maps, crack ancient codes, and uncover secret compartments in a race to claim the treasure before time runs out.",
+      "Explore pour-over techniques, bean profiles, and extraction balance in a hands-on session curated for coffee lovers.",
     textLines: [
-      "Follow maps, crack ancient codes, and uncover secret ",
-      "compartments in a race to claim the treasure before time runs out.",
+      "Explore pour-over techniques, bean profiles, and extraction ",
+      "balance in a hands-on session curated for coffee lovers.",
     ],
+    video: {
+      src: "/events/coffee.mp4",
+      type: "video/mp4",
+    },
     image: {
-      src: "https://images.pexels.com/photos/7367861/pexels-photo-7367861.jpeg?auto=compress&cs=tinysrgb&w=897&h=1176&fit=crop",
+      src: "/events/coffee.jpg",
       srcSet: "",
-      alt: "Treasure box filled with coins and jewelry for a treasure hunt escape room game.",
+      alt: "Coffee dripper setup during a brewing workshop event.",
     },
   },
   {
-    titleLabel: "Countdown",
-    titleLines: ["Count", "down"],
+    titleLabel: "Pottery Paint Jam",
+    titleLines: ["Pottery Paint ", "Jam"],
     textLabel:
-      "Every second matters as your team decodes alarms, wires, and final clues to stop the countdown before it hits zero.",
+      "Paint clay pots, experiment with leafy motifs, and finish handcrafted keepsakes in a relaxed studio-style setup.",
     textLines: [
-      "Every second matters as your team decodes alarms, wires, ",
-      "and final clues to stop the countdown before it hits zero.",
+      "Paint clay pots, experiment with leafy motifs, and finish ",
+      "handcrafted keepsakes in a relaxed studio-style setup.",
     ],
+    video: {
+      src: "/events/pottery.mp4",
+      type: "video/mp4",
+    },
     image: {
-      src: "https://images.pexels.com/photos/29483111/pexels-photo-29483111.jpeg?auto=compress&cs=tinysrgb&w=897&h=1176&fit=crop",
+      src: "/events/pottery.jpg",
       srcSet: "",
-      alt: "Escape room timer and lock puzzle props for a countdown game.",
+      alt: "Pottery painting table with handcrafted decorative pieces.",
+    },
+  },
+  {
+    titleLabel: "Community Art Meetup",
+    titleLines: ["Community Art ", "Meetup"],
+    textLabel:
+      "Join a social creator circle with guided prompts, collaborative making, and premium cafe vibes throughout the session.",
+    textLines: [
+      "Join a social creator circle with guided prompts, ",
+      "collaborative making, and premium cafe vibes throughout the session.",
+    ],
+    video: {
+      src: "/events/workshop.mp4",
+      type: "video/mp4",
+    },
+    image: {
+      src: "/events/workshop.jpg",
+      srcSet: "",
+      alt: "Participants attending a guided art meetup event.",
     },
   },
 ];
@@ -195,23 +226,43 @@ function ProjectSlide({
       }}
     >
       <div className="projects-slide-img">
-        <img
-          className="img-full-cover"
-          src={project.image.src}
-          width="897"
-          height="1176"
-          alt={project.image.alt}
-          sizes="(max-width: 991px) 90vw, 807px"
-          data-anim="img-paralax"
-          loading="lazy"
-          srcSet={project.image.srcSet}
-          style={{
-            translate: "none",
-            rotate: "none",
-            scale: "none",
-            transform: `translate3d(0px, ${imageTranslateY.toFixed(2)}px, 0px) scale(${imageScale.toFixed(4)})`,
-          }}
-        />
+        {isActive && project.video?.src ? (
+          <video
+            className="img-full-cover project-slide-video"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            poster={project.image.src}
+            style={{
+              translate: "none",
+              rotate: "none",
+              scale: "none",
+              transform: `translate3d(0px, ${imageTranslateY.toFixed(2)}px, 0px) scale(${imageScale.toFixed(4)})`,
+            }}
+          >
+            <source src={project.video.src} type={project.video.type ?? "video/mp4"} />
+          </video>
+        ) : (
+          <img
+            className="img-full-cover"
+            src={project.image.src}
+            width="897"
+            height="1176"
+            alt={project.image.alt}
+            sizes="(max-width: 991px) 90vw, 807px"
+            data-anim="img-paralax"
+            loading="lazy"
+            srcSet={project.image.srcSet}
+            style={{
+              translate: "none",
+              rotate: "none",
+              scale: "none",
+              transform: `translate3d(0px, ${imageTranslateY.toFixed(2)}px, 0px) scale(${imageScale.toFixed(4)})`,
+            }}
+          />
+        )}
       </div>
     </div>
   );
@@ -299,12 +350,12 @@ export default function Rooms() {
     <section className="projects" ref={sectionRef} style={roomMotionStyle}>
       <div className="page-padding">
         <div className="container">
-          <div
-            className={`projects-heading${headingVisible ? " is-visible" : ""}`}
-            aria-hidden="true"
-          >
-            <div className="projects-kicker">(escape rooms)</div>
-          </div>
+            <div
+              className={`projects-heading${headingVisible ? " is-visible" : ""}`}
+              aria-hidden="true"
+            >
+              <div className="projects-kicker">(events)</div>
+            </div>
           <div className="wrap projects-wrap">
             <div
               className="splide projects-slider is-overflow is-initialized splide--loop splide--ltr splide--nav is-active"

@@ -1,17 +1,7 @@
-import './App.css'
-import Rooms from './components/room-cards/Rooms.jsx';
- import Services from './components/services/Services.jsx';
-
+import ElysePage from "./components/ElysePage.jsx";
 
 function App() {
-  
-
-  return (
-    <>
-      <Rooms/>
-      <Services />
-    </>
-  )
+  return <ElysePage />;
 }
 
-export default App
+export default App;
