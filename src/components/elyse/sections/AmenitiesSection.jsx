@@ -104,6 +104,10 @@ function AmenitiesSection() {
                             data-amenities-anim="text"
                             lines={item.textLines}
                           />
+
+                          <button className="amenities-action-btn">
+                            BOOK YOUR EXPERIENCE
+                          </button>
                         </div>
                       </article>
                     );
