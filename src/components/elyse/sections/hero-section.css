@@ -1,6 +1,6 @@
 @font-face {
-  font-family: 'main-font';
-  src: url('../../../assets/main3.woff2') format('woff2');
+  font-family: main;
+  src: url(../../../src/assets/main3.woff2);
 }
 
 @font-face {
@@ -22,6 +22,7 @@
 .hero-house {
   display: block;
   will-change: transform, opacity;
+  font-family: main;
 }
 
 .hero{
@@ -35,7 +36,6 @@
 
 @media (max-width: 1100px) {
   .hero{
-     
     position: relative;
     left: 5px;
     top: 15px;
